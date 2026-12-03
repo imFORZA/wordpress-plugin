@@ -130,7 +130,7 @@ class Multisite {
 	 */
 	public function multisite_lead_signup_agent_id_field( $field ) {
 		$options = get_blog_option( get_current_blog_id(), 'impress_multisite_settings' );
-		return '<input type="hidden" name="agentOwner" value="' . $options['agent_id'] . '">';
+		return '<input type="hidden" name="agentOwner" value="' . absint( $options['agent_id'] ) . '">';
 	}
 
 	/**
@@ -142,7 +142,7 @@ class Multisite {
 	 */
 	public function multisite_url_with_agent_header_id( $url, $link ) {
 		$options = get_blog_option( get_current_blog_id(), 'impress_multisite_settings' );
-		return $url . '?agentHeaderID=' . $options['agent_id'];
+		return $url . '?agentHeaderID=' . absint( $options['agent_id'] );
 	}
 
 }
