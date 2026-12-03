@@ -57,6 +57,10 @@ class Idx_Api
         $request_type = 'GET',
         $json_decode_type = false
     ) {
+        if (!$this->is_valid_request_path($level, $method)) {
+            return new \WP_Error("idx_api_error", __('Invalid IDX Broker API request.'));
+        }
+
         $cache_key = 'idx_' . $level . '_' . $method . '_cache';
         if ($this->get_transient($cache_key) !== false) {
             $data = $this->get_transient($cache_key);
@@ -94,6 +98,26 @@ class Idx_Api
             }
             return $data;
         }
+    }
+
+    /**
+     * The level and the path part of the method are joined into the request URL
+     * that carries the access key, so they may only contain plain path segments.
+     * Dot segments, percent-encoding, and fragment or authority characters would
+     * let the HTTP client resolve the request to a different API resource.
+     *
+     * @param string $level
+     * @param string $method
+     * @return bool
+     */
+    public function is_valid_request_path($level, $method)
+    {
+        if (!is_string($level) || !is_string($method)) {
+            return false;
+        }
+        $path = explode('?', $method, 2);
+        return (bool) preg_match('/^[A-Za-z0-9_-]+$/', $level)
+            && (bool) preg_match('#^[A-Za-z0-9_-]+(/[A-Za-z0-9_-]+)*$#', $path[0]);
     }
 
     /*
