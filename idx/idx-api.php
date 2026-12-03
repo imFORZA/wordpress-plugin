@@ -71,7 +71,7 @@ class Idx_Api
             'pluginversion' => \Idx_Broker_Plugin::IDX_WP_PLUGIN_VERSION,
         );
 
-        $params = array_merge(array('timeout' => 120, 'sslverify' => false, 'headers' => $headers), $params);
+        $params = array_merge(array('timeout' => 120, 'sslverify' => true, 'headers' => $headers), $params);
         $url = Initiate_Plugin::IDX_API_URL . '/' . $level . '/' . $method;
 
         if ($request_type === 'POST') {

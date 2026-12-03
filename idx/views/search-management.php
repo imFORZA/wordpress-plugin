@@ -159,7 +159,7 @@ class Search_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> http_build_query($data)
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -229,7 +229,7 @@ class Search_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> http_build_query($data)
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -268,7 +268,7 @@ class Search_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> null
 			);
 			$response = wp_remote_request($api_url, $args);

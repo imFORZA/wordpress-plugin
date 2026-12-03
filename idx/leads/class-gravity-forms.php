@@ -187,7 +187,7 @@ class IDX_Leads_GF
 						'accesskey'    => get_option( 'idx_broker_apikey' ),
 						'outputtype'   => 'json',
 					),
-					'sslverify' => false,
+					'sslverify' => true,
 					'body'      => http_build_query( $lead_data ),
 				);
 				$response = wp_remote_request( $api_url, $args );
