@@ -51,6 +51,8 @@ class Impress_Lead_Signup_Shortcode {
             wp_enqueue_script('google-recaptcha', 'https://www.google.com/recaptcha/api.js');
         }
 
+        $agent_id = abs( (int) $agent_id );
+
         $hidden_fields = ( $agent_id || has_filter( 'impress_lead_signup_agent_id_field' ) ) ? apply_filters( 'impress_lead_signup_agent_id_field', '<input type="hidden" name="agentOwner" value="' . $agent_id . '">' ) : '';
 
         $widget = sprintf('
@@ -88,7 +90,7 @@ class Impress_Lead_Signup_Shortcode {
         }
 
         $widget .= sprintf('<input id="impress-widgetsubmit" type="submit" name="submit" value="%s">
-            </form>', $button_text);
+            </form>', esc_attr( $button_text ));
 
         return $widget;
     }
