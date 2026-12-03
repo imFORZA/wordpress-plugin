@@ -83,10 +83,10 @@ class Register_Impress_Shortcodes
         $output = '';
         if (($property_type) === 'savedlinks') {
             $properties = $this->idx_api->saved_link_properties($saved_link_id);
-            $output .= '<!-- Saved Link ID: ' . $saved_link_id . ' -->';
+            $output .= '<!-- Saved Link ID: ' . esc_html($saved_link_id) . ' -->';
         } else {
             $properties = $this->idx_api->client_properties($property_type);
-            $output .= '<!-- Property Type: ' . $property_type . ' -->';
+            $output .= '<!-- Property Type: ' . esc_html($property_type) . ' -->';
         }
 
         //Force type as Array.
@@ -411,6 +411,9 @@ class Register_Impress_Shortcodes
             'new_window'    => 0,
         ), $atts));
 
+        // Printed unquoted into the inline owlCarousel script and the carousel class.
+        $display = (int) $display;
+
         wp_enqueue_style('owl2-css', plugins_url('../assets/css/widgets/owl2.carousel.css', dirname(__FILE__)));
         wp_enqueue_script('owl2', plugins_url('../assets/js/owl2.carousel.min.js', dirname(__FILE__)));
 
@@ -430,10 +433,10 @@ class Register_Impress_Shortcodes
         $output = '';
         if (($property_type) === 'savedlinks') {
             $properties = $this->idx_api->saved_link_properties($saved_link_id);
-            $output .= '<!-- Saved Link ID: ' . $saved_link_id . ' -->';
+            $output .= '<!-- Saved Link ID: ' . esc_html($saved_link_id) . ' -->';
         } else {
             $properties = $this->idx_api->client_properties($property_type);
-            $output .= '<!-- Property Type: ' . $property_type . ' -->';
+            $output .= '<!-- Property Type: ' . esc_html($property_type) . ' -->';
         }
 
         //Force type as array.
@@ -499,7 +502,7 @@ class Register_Impress_Shortcodes
 
         $count = 0;
 
-        $output .= sprintf('<div class="impress-carousel impress-listing-carousel-%s impress-carousel-shortcode owl-carousel owl-theme">', $display);
+        $output .= sprintf('<div class="impress-carousel impress-listing-carousel-%d impress-carousel-shortcode owl-carousel owl-theme">', $display);
 
         foreach ($properties as $prop) {
 
