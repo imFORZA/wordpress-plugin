@@ -514,7 +514,7 @@ class Search_Management {
 			// Get Lead info
 			$lead = $this->idx_api->idx_api('lead/' . $lead_id, \IDX\Initiate_Plugin::IDX_API_DEFAULT_VERSION, 'leads', array(), 60 * 2, 'GET', true);
 		?>
-			<h3>Add Lead Saved Search for <?php echo ($lead['firstName']) ? $lead['firstName'] : '';?> <?php echo ($lead['lastName']) ? $lead['lastName'] : '';?></h3>
+			<h3>Add Lead Saved Search for <?php echo ($lead['firstName']) ? esc_html($lead['firstName']) : '';?> <?php echo ($lead['lastName']) ? esc_html($lead['lastName']) : '';?></h3>
 			<form action="" method="post" id="add-lead-search" class="add-lead-search">
 				<!-- Search form -->
 				<div class="mdl-fieldgroup">
