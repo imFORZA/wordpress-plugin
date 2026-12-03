@@ -25,6 +25,15 @@ class Lead_Management {
 
 	public $idx_api;
 
+	/**
+	 * Escape lead and note text from the IDX API for HTML output.
+	 * Entities the API already applied are kept, so they render once
+	 * instead of showing up double-escaped.
+	 */
+	private static function esc_api_text( $text ) {
+		return htmlspecialchars( (string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false );
+	}
+
 	public function add_lead_pages() {
 
 		// Add Leads menu page
@@ -555,9 +564,9 @@ class Lead_Management {
 			$nonce = wp_create_nonce('idx_lead_delete_nonce');
 
 			$leads .= '<tr class="lead-row">';
-			$leads .= '<td class="mdl-data-table__cell--non-numeric"><a href="' . admin_url('admin.php?page=edit-lead&leadID=' . $lead->id) . '">' . get_avatar($lead->email, 32, '', 'Lead photo', $avatar_args) . ' ' . $lead->firstName . ' ' . $lead->lastName . '</a></td>';
-			$leads .= '<td class="mdl-data-table__cell--non-numeric"><a id="mail-lead-' . $lead->id . '" href="mailto:' . $lead->email . '" target="_blank">' . $lead->email . '</a><div class="mdl-tooltip" data-mdl-for="mail-lead-' . $lead->id . '">Email Lead</div></td>';
-			$leads .= '<td class="mdl-data-table__cell--non-numeric">' . $lead->phone . '</td>';
+			$leads .= '<td class="mdl-data-table__cell--non-numeric"><a href="' . admin_url('admin.php?page=edit-lead&leadID=' . $lead->id) . '">' . get_avatar($lead->email, 32, '', 'Lead photo', $avatar_args) . ' ' . self::esc_api_text($lead->firstName) . ' ' . self::esc_api_text($lead->lastName) . '</a></td>';
+			$leads .= '<td class="mdl-data-table__cell--non-numeric"><a id="mail-lead-' . $lead->id . '" href="mailto:' . self::esc_api_text($lead->email) . '" target="_blank">' . self::esc_api_text($lead->email) . '</a><div class="mdl-tooltip" data-mdl-for="mail-lead-' . $lead->id . '">Email Lead</div></td>';
+			$leads .= '<td class="mdl-data-table__cell--non-numeric">' . self::esc_api_text($lead->phone) . '</td>';
 			$leads .= '<td class="mdl-data-table__cell--non-numeric">' . $subscribed_on . '</td>';
 			$leads .= '<td class="mdl-data-table__cell--non-numeric">' . $last_active . '</td>';
 			$leads .= '<td class="mdl-data-table__cell--non-numeric">' . $agent_name . '</td>';
@@ -770,7 +779,7 @@ class Lead_Management {
 			// Get Lead info
 			$lead = $this->idx_api->idx_api('lead/' . $lead_id, \IDX\Initiate_Plugin::IDX_API_DEFAULT_VERSION, 'leads', array(), 60 * 2, 'GET', true);
 		?>
-			<h3>Edit Lead &raquo; <?php echo ($lead['firstName']) ? $lead['firstName'] : '';?> <?php echo ($lead['lastName']) ? $lead['lastName'] : '';?></h3>
+			<h3>Edit Lead &raquo; <?php echo ($lead['firstName']) ? self::esc_api_text($lead['firstName']) : '';?> <?php echo ($lead['lastName']) ? self::esc_api_text($lead['lastName']) : '';?></h3>
 
 			<div class="mdl-tabs mdl-js-tabs mdl-js-ripple-effect">
 				<div class="mdl-tabs__tab-bar">
@@ -787,43 +796,43 @@ class Lead_Management {
 					<form id="edit-lead" action="" method="post">
 						<h6>Account Information</h6>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="firstName" name="firstName" value="<?php echo ($lead['firstName']) ? $lead['firstName'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="firstName" name="firstName" value="<?php echo ($lead['firstName']) ? self::esc_api_text($lead['firstName']) : '';?>">
 							<label class="mdl-textfield__label" for="firstName">First Name <span class="is-required">(required)</span></label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="lastName" name="lastName" value="<?php echo ($lead['lastName']) ? $lead['lastName'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="lastName" name="lastName" value="<?php echo ($lead['lastName']) ? self::esc_api_text($lead['lastName']) : '';?>">
 							<label class="mdl-textfield__label" for="lastName">Last Name <span class="is-required">(required)</span></label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="phone" name="phone" value="<?php echo ($lead['phone']) ? $lead['phone'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="phone" name="phone" value="<?php echo ($lead['phone']) ? self::esc_api_text($lead['phone']) : '';?>">
 							<label class="mdl-textfield__label" for="phone">Phone</label>
 						</div><br />
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="email" name="email" value="<?php echo ($lead['email']) ? $lead['email'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="email" name="email" value="<?php echo ($lead['email']) ? self::esc_api_text($lead['email']) : '';?>">
 							<label class="mdl-textfield__label" for="email">Email <span class="is-required">(required)</span></label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="email2" name="email2" value="<?php echo ($lead['email2']) ? $lead['email2'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="email2" name="email2" value="<?php echo ($lead['email2']) ? self::esc_api_text($lead['email2']) : '';?>">
 							<label class="mdl-textfield__label" for="email2">Additional Email</label>
 						</div><br />
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="address" name="address" value="<?php echo ($lead['address']) ? $lead['address'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="address" name="address" value="<?php echo ($lead['address']) ? self::esc_api_text($lead['address']) : '';?>">
 							<label class="mdl-textfield__label" for="address">Street Address</label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="city" name="city" value="<?php echo ($lead['city']) ? $lead['city'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="city" name="city" value="<?php echo ($lead['city']) ? self::esc_api_text($lead['city']) : '';?>">
 							<label class="mdl-textfield__label" for="city">City</label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="stateProvince" name="stateProvince" value="<?php echo ($lead['stateProvince']) ? $lead['stateProvince'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="stateProvince" name="stateProvince" value="<?php echo ($lead['stateProvince']) ? self::esc_api_text($lead['stateProvince']) : '';?>">
 							<label class="mdl-textfield__label" for="stateProvince">State/Province</label>
 						</div><br />
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="zipCode" name="zipCode" value="<?php echo ($lead['zipCode']) ? $lead['zipCode'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="zipCode" name="zipCode" value="<?php echo ($lead['zipCode']) ? self::esc_api_text($lead['zipCode']) : '';?>">
 							<label class="mdl-textfield__label" for="zipCode">Zip Code</label>
 						</div>
 						<div class="mdl-textfield mdl-js-textfield mdl-textfield--floating-label">
-							<input class="mdl-textfield__input" type="text" id="country" name="country" value="<?php echo ($lead['country']) ? $lead['country'] : '';?>">
+							<input class="mdl-textfield__input" type="text" id="country" name="country" value="<?php echo ($lead['country']) ? self::esc_api_text($lead['country']) : '';?>">
 							<label class="mdl-textfield__label" for="country">Country</label>
 						</div>
 
@@ -940,9 +949,9 @@ class Lead_Management {
 
 							$notes .= '<tr id="note-id-' . $note['id'] . '" class="note-row note-id-' . $note['id'] . '">';
 							$notes .= '<td class="mdl-data-table__cell--non-numeric">' . $nice_date . '</td>';
-							$notes .= '<td class="mdl-data-table__cell--non-numeric note"><div class="render-note-' . $note['id'] . '">' . str_replace('&quot;', '"', str_replace('&gt;', '>', str_replace('&lt;', '<', $note['note']))) . '</div></td>';
+							$notes .= '<td class="mdl-data-table__cell--non-numeric note"><div class="render-note-' . $note['id'] . '">' . self::esc_api_text($note['note']) . '</div></td>';
 							$notes .= '<td class="mdl-data-table__cell--non-numeric">
-										<a href="#TB_inline?width=600&height=350&inlineId=edit-lead-note" class="edit-note thickbox" id="edit-note-' . $note['id'] . '" data-id="' . $lead_id . '" data-noteid="' . $note['id'] . '" data-note="' . $note['note'] . '" data-nonce="' . wp_create_nonce('idx_lead_note_edit_nonce') . '"><i class="material-icons md-18">create</i><div class="mdl-tooltip" data-mdl-for="edit-note-' . $note['id'] . '">Edit Note</div></a>
+										<a href="#TB_inline?width=600&height=350&inlineId=edit-lead-note" class="edit-note thickbox" id="edit-note-' . $note['id'] . '" data-id="' . $lead_id . '" data-noteid="' . $note['id'] . '" data-note="' . self::esc_api_text($note['note']) . '" data-nonce="' . wp_create_nonce('idx_lead_note_edit_nonce') . '"><i class="material-icons md-18">create</i><div class="mdl-tooltip" data-mdl-for="edit-note-' . $note['id'] . '">Edit Note</div></a>
 
 										<a href="#" id="delete-note-' . $note['id'] . '" class="delete-note" data-id="' . $lead_id . '" data-noteid="' . $note['id'] . '" data-nonce="' . wp_create_nonce('idx_lead_note_delete_nonce') . '"><i class="material-icons md-18">delete</i><div class="mdl-tooltip" data-mdl-for="delete-note-' . $note['id'] . '">Delete Note</div></a>
 
