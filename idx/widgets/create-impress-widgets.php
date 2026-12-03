@@ -263,6 +263,8 @@ class Create_Impress_Widgets
             'saved_link_id' => '',
         ), $atts));
 
+        $display = (int) $display;
+
         wp_enqueue_style('owl-css');
         wp_enqueue_script('owl');
 

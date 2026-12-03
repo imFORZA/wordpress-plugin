@@ -87,7 +87,7 @@ class Impress_Carousel_Widget extends \WP_Widget
             $autoplay = '';
         }
 
-        $display = $instance['display'];
+        $display = (int) $instance['display'];
 
         if (!isset($instance['new_window'])) {
             $instance['new_window'] = 0;
@@ -141,7 +141,7 @@ class Impress_Carousel_Widget extends \WP_Widget
         $total = count($properties);
         $count = 0;
 
-        $output .= sprintf('<div class="impress-carousel impress-listing-carousel-%s owl-carousel owl-theme">', $instance['display']);
+        $output .= sprintf('<div class="impress-carousel impress-listing-carousel-%d owl-carousel owl-theme">', $display);
 
         foreach ($properties as $prop) {
 
