@@ -60,7 +60,7 @@ class Register_Idx_Shortcodes
                 if (!is_null($title)) {
                     $link->name = $title;
                 }
-                return '<a href="' . $link->url . '">' . $link->name . '</a>';
+                return '<a href="' . esc_url( $link->url ) . '">' . esc_html( $link->name ) . '</a>';
             }
         } else {
             return false;
@@ -109,7 +109,7 @@ class Register_Idx_Shortcodes
                 if (!is_null($title)) {
                     $link->name = $title;
                 }
-                return '<a href="' . $link->url . '">' . $link->name . '</a>';
+                return '<a href="' . esc_url( $link->url ) . '">' . esc_html( $link->name ) . '</a>';
             }
         } else {
             return false;
