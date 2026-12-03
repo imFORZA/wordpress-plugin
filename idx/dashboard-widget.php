@@ -19,11 +19,17 @@ class Dashboard_Widget {
 
     public function add_dashboard_widget()
     {
+        if (! current_user_can('manage_options')) {
+            return;
+        }
         add_meta_box( 'idx_dashboard_widget', 'IMPress for IDX Broker', array($this, 'compile_dashboard_widget'), 'dashboard', 'normal', 'high'  );
     }
 
     public function compile_dashboard_widget()
     {
+        if (! current_user_can('manage_options')) {
+            return;
+        }
         echo $this->dashboard_widget_html();
         $this->load_scripts();
     }
@@ -53,6 +59,9 @@ class Dashboard_Widget {
 
     public function leads_overview()
     {
+        if (! current_user_can('manage_options')) {
+            wp_die('', '', array('response' => 403));
+        }
         $interval = sanitize_text_field($_POST['timeframe']);
         $timeframe = null;
 
@@ -68,6 +77,9 @@ class Dashboard_Widget {
 
     public function listings_overview()
     {
+        if (! current_user_can('manage_options')) {
+            wp_die('', '', array('response' => 403));
+        }
         $interval = sanitize_text_field($_POST['timeframe']);
 
         try {
@@ -144,6 +156,9 @@ class Dashboard_Widget {
 
     public function new_leads()
     {
+        if (! current_user_can('manage_options')) {
+            return '';
+        }
         //order newest first
         $leads_array = $this->idx_api->get_leads();
         //handle empty leads and listing arrays
@@ -158,10 +173,10 @@ class Dashboard_Widget {
         //prepare leads for display
         foreach($leads_array as $lead){
             //edit lead in MW link
-            $leads .= '<a href="https://middleware.idxbroker.com/mgmt/editlead.php?id='  . $lead->id . '" target="_blank">';
+            $leads .= '<a href="' . esc_url('https://middleware.idxbroker.com/mgmt/editlead.php?id=' . rawurlencode($lead->id)) . '" target="_blank">';
             $leads .= '<li><p class="lead-name">';
-            $leads .= $lead->firstName . ' ' . $lead->lastName . '</p>';
-            $leads .= '<p class="lead-email">' . $lead->email . '</p><i class="fa fa-user"></i></li></a>';
+            $leads .= esc_html($lead->firstName . ' ' . $lead->lastName) . '</p>';
+            $leads .= '<p class="lead-email">' . esc_html($lead->email) . '</p><i class="fa fa-user"></i></li></a>';
         }
 
         return $leads;
@@ -182,9 +197,9 @@ class Dashboard_Widget {
          
         //prepare listings for display
         foreach($listings_array as $listing){
-            $listings .= '<a href="' . $listing['fullDetailsURL'] . '" target="_blank">';
-            $listings .= '<li><p class="listing-address">' . $listing['address'] . '</p>';
-            $listings .= '<p class="listing-views">' . $listing['viewCount'] . ' Views</p><i class="fa fa-external-link"></i></li></a>';
+            $listings .= '<a href="' . esc_url($listing['fullDetailsURL']) . '" target="_blank">';
+            $listings .= '<li><p class="listing-address">' . esc_html($listing['address']) . '</p>';
+            $listings .= '<p class="listing-views">' . esc_html($listing['viewCount']) . ' Views</p><i class="fa fa-external-link"></i></li></a>';
         }
 
         return $listings;
