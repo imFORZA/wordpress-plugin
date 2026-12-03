@@ -14,6 +14,27 @@ class Idx_Widget_Class extends \WP_Widget
     public $widget_url; // URL location of widget's JS file in IDX MW
     public $widget_id; // id of widget, ex: idx596_12345
 
+    /**
+     * @param string $widget_id    ex: idx596_12345
+     * @param string $widget_title ex: IDX Featured Listings
+     * @param string $widget_url   validated URL of the widget's JS file
+     * @param string $widget_class ex: widget_596_12345
+     */
+    public function __construct($widget_id, $widget_title, $widget_url, $widget_class)
+    {
+        $this->widget_url = $widget_url;
+        $this->widget_class = $widget_class;
+        $this->widget_id = $widget_id;
+        parent::__construct(
+            $widget_id,
+            $widget_title,
+            array(
+                'classname' => $widget_class,
+                'description' => $widget_title,
+            )
+        );
+    }
+
     public function widget($args, $instance)
     {
         /**
@@ -63,10 +84,10 @@ class Idx_Widget_Class extends \WP_Widget
             wp_enqueue_script('custom-scriptMQ', '//www.mapquestapi.com/sdk/leaflet/v1.0/mq-map.js?key=Gmjtd%7Cluub2h0rn0%2Crx%3Do5-lz1nh', __FILE__);
             wp_enqueue_style('cssLeaf', '//d1qfrurkpai25r.cloudfront.net/graphical/css/leaflet.css');
             wp_enqueue_style('cssLeafLabel', '//d1qfrurkpai25r.cloudfront.net/graphical/css/leaflet.label.css');
-            echo $after_title . "<script src=\"{$this->widget_url}\" defer></script>" . $after_widget;
+            echo $after_title . '<script src="' . esc_url($this->widget_url) . '" defer></script>' . $after_widget;
         } else {
             echo $after_title;
-            echo "<script src='{$this->widget_url}'></script>";
+            echo '<script src="' . esc_url($this->widget_url) . '"></script>';
             echo $after_widget;
         }
 

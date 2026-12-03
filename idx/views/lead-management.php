@@ -138,7 +138,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> $_POST['fields']
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -180,7 +180,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> $_POST['fields']
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -216,7 +216,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> $_POST['note']
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -254,7 +254,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> $_POST['note']
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -301,7 +301,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> http_build_query($property_array)
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -348,7 +348,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> http_build_query($property_array)
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -385,7 +385,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> null
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -421,7 +421,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> null
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -456,7 +456,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> null
 			);
 			$response = wp_remote_request($api_url, $args);
@@ -491,7 +491,7 @@ class Lead_Management {
 					'accesskey'    => get_option('idx_broker_apikey'),
 					'outputtype'   => 'json'
 				),
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'		=> null
 			);
 			$response = wp_remote_request($api_url, $args);
