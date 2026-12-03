@@ -3,7 +3,8 @@ window.addEventListener('DOMContentLoaded', function(){
     if(typeof loadOmnibarView !== 'undefined'){
         jQuery.post(
             ajaxurl, {
-            'action': 'idx_preload_omnibar_settings_view'
+            'action': 'idx_preload_omnibar_settings_view',
+            'nonce': idxOmnibarSettings.nonce
             }, function(){window.location.reload();}
         );
     }
@@ -136,7 +137,8 @@ window.addEventListener('DOMContentLoaded', function(){
                 'action': 'idx_update_omnibar_current_ccz',
                 'city-list': city,
                 'county-list': county,
-                'zipcode-list': zipcode
+                'zipcode-list': zipcode,
+                'nonce': idxOmnibarSettings.nonce
         }, function(){updateOmnibarCustomFields();});
     }
 
@@ -169,7 +171,8 @@ window.addEventListener('DOMContentLoaded', function(){
                 'action': 'idx_update_omnibar_custom_fields',
                 'fields': customFieldValues,
                 'mlsPtIDs': mlsPtIDs,
-                'placeholder': placeholder
+                'placeholder': placeholder,
+                'nonce': idxOmnibarSettings.nonce
         }, function(){window.location.reload();});
     }
 
@@ -178,7 +181,8 @@ window.addEventListener('DOMContentLoaded', function(){
          jQuery.post(
                 ajaxurl, {
                 'action': 'idx_update_sort_order',
-                'sort-order': sortorder.options[ sortorder.selectedIndex ].value
+                'sort-order': sortorder.options[ sortorder.selectedIndex ].value,
+                'nonce': idxOmnibarSettings.nonce
         }, function(){window.location.reload();});
     }
 });

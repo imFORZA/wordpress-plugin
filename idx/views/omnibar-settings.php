@@ -10,13 +10,29 @@ class Omnibar_Settings
         $this->idx_api = new \IDX\Idx_Api();
 
         //preload via javascript if first load of view
-        add_action('wp_ajax_idx_preload_omnibar_settings_view', array($this, 'idx_preload_omnibar_settings_view'));
+        add_action('wp_ajax_idx_preload_omnibar_settings_view', array($this, 'idx_ajax_preload_omnibar_settings_view'));
         add_action('wp_ajax_idx_update_omnibar_current_ccz', array($this, 'idx_update_omnibar_current_ccz'));
         add_action('wp_ajax_idx_update_omnibar_custom_fields', array($this, 'idx_update_omnibar_custom_fields'));
         add_action('wp_ajax_idx_update_sort_order', array($this, 'idx_update_sort_order'));
     }
 
+    const NONCE_ACTION = 'idx_omnibar_settings';
+
     public $idx_api;
+
+    private function verify_ajax_request()
+    {
+        if (!current_user_can('manage_options') || false === check_ajax_referer(self::NONCE_ACTION, 'nonce', false)) {
+            wp_die('-1', 403);
+        }
+    }
+
+    public function idx_ajax_preload_omnibar_settings_view()
+    {
+        $this->verify_ajax_request();
+        $this->idx_preload_omnibar_settings_view();
+        return wp_die();
+    }
 
     //preload view via javascript if first load of view to give user feedback of loading the page and decreased perceived page load time
     public function idx_omnibar_settings_interface()
@@ -24,6 +40,7 @@ class Omnibar_Settings
         //register omnibar settings script
         wp_register_script('idx-omnibar-settings', plugins_url('/assets/js/idx-omnibar-settings.min.js', dirname(dirname(__FILE__))), 'jquery');
         wp_enqueue_style('idx-omnibar-settings', plugins_url('/assets/css/idx-omnibar-settings.css', dirname(dirname(__FILE__))));
+        wp_localize_script('idx-omnibar-settings', 'idxOmnibarSettings', array('nonce' => wp_create_nonce(self::NONCE_ACTION)));
         if ($this->idx_api->get_transient('idx_mls_approvedmls_cache') !== false) {
             $this->idx_preload_omnibar_settings_view();
         } else {
@@ -340,34 +357,64 @@ EOT;
      */
     public function idx_update_omnibar_current_ccz()
     {
-        //Strip out HTML Special Characters before updating db to avoid security or formatting issues
-        $city_list = htmlspecialchars($_POST['city-list']);
-        $county_list = htmlspecialchars($_POST['county-list']);
-        $zipcode_list = htmlspecialchars($_POST['zipcode-list']);
-        update_option('idx_omnibar_current_city_list', $city_list, false);
-        update_option('idx_omnibar_current_county_list', $county_list, false);
-        update_option('idx_omnibar_current_zipcode_list', $zipcode_list, false);
+        $this->verify_ajax_request();
+        $lists = array(
+            'city-list' => array('idx_omnibar_current_city_list', $this->idx_api->city_list_names()),
+            'county-list' => array('idx_omnibar_current_county_list', $this->idx_api->county_list_names()),
+            'zipcode-list' => array('idx_omnibar_current_zipcode_list', $this->idx_api->postalcode_list_names()),
+        );
+        foreach ($lists as $field => $list) {
+            list($option, $list_names) = $list;
+            $list_id = isset($_POST[$field]) ? \IDX\Widgets\Omnibar\Get_Locations::known_list_id($_POST[$field], $list_names) : false;
+            if ($list_id !== false) {
+                update_option($option, $list_id, false);
+            }
+        }
         return wp_die();
     }
 
     public function idx_update_omnibar_custom_fields()
     {
-        //Strip out HTML Special Characters before updating db to avoid security or formatting issues
-        if (!empty($_POST['fields'])) {
-            $fields = $_POST['fields'];
-        } else {
-            $fields = array();
-        }
+        $this->verify_ajax_request();
+        $approved_idx_ids = \IDX\Widgets\Omnibar\Get_Locations::approved_idx_ids($this->idx_api->approved_mls());
+        $fields = isset($_POST['fields']) ? $_POST['fields'] : array();
+        $fields = \IDX\Widgets\Omnibar\Get_Locations::sanitize_custom_fields($fields, $approved_idx_ids);
         update_option('idx_omnibar_custom_fields', $fields, false);
-        update_option('idx_default_property_types', $_POST['mlsPtIDs'], false);
-        update_option('idx_omnibar_placeholder', htmlspecialchars($_POST['placeholder']), false);
+        update_option('idx_default_property_types', $this->sanitize_default_property_types($approved_idx_ids), false);
+        $placeholder = isset($_POST['placeholder']) && is_string($_POST['placeholder']) ? $_POST['placeholder'] : '';
+        update_option('idx_omnibar_placeholder', htmlspecialchars($placeholder), false);
         $this->app->make('\IDX\Widgets\Omnibar\Get_Locations');
         return wp_die();
     }
 
+    private function sanitize_default_property_types($approved_idx_ids)
+    {
+        $property_types = array();
+        if (empty($_POST['mlsPtIDs']) || !is_array($_POST['mlsPtIDs'])) {
+            return $property_types;
+        }
+        $allowed_idx_ids = array_merge(array('basic'), $approved_idx_ids);
+        foreach ($_POST['mlsPtIDs'] as $property_type) {
+            if (!is_array($property_type) || !isset($property_type['idxID'], $property_type['mlsPtID'])) {
+                continue;
+            }
+            $idxID = $property_type['idxID'];
+            $mlsPtID = $property_type['mlsPtID'];
+            if (is_string($idxID) && in_array($idxID, $allowed_idx_ids, true)
+                && is_string($mlsPtID) && \IDX\Widgets\Omnibar\Get_Locations::is_safe_id($mlsPtID)
+            ) {
+                $property_types[] = array('idxID' => $idxID, 'mlsPtID' => $mlsPtID);
+            }
+        }
+        return $property_types;
+    }
+
     public function idx_update_sort_order() {
-        $sort_order = $_POST['sort-order'];
-        update_option('idx_omnibar_sort', $sort_order, false);
+        $this->verify_ajax_request();
+        $sort_orders = array('newest', 'oldest', 'pra', 'prd', 'bda', 'bdd', 'tba', 'tbd', 'sqfta', 'sqftd');
+        if (isset($_POST['sort-order']) && in_array($_POST['sort-order'], $sort_orders, true)) {
+            update_option('idx_omnibar_sort', $_POST['sort-order'], false);
+        }
         return wp_die();
     }
 
